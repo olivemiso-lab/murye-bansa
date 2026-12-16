@@ -210,8 +210,15 @@ button{cursor:pointer}
 .getapp{text-align:center;margin:24px 0 0}
 .getapp .small{margin:8px 0 0}
 /* 나의 무례 대처 유형(재미로 보는 테스트) */
+.typehero{text-align:center;margin-top:14px;padding:18px 18px 8px}
+.typehero h2{margin:6px 0 8px;font-family:var(--font-hand);font-weight:400;font-size:31px;line-height:1.2}
+.typehero-pics{display:flex;justify-content:center;gap:4px;margin:0 0 8px}
+.typehero-pics img{width:min(16vw,58px);height:auto;mix-blend-mode:multiply}
+.typehero p{margin:0;line-height:1.6;font-size:15px}
+.typehero .btn.big{margin-top:12px}
+.typehero .linkish{font-size:13.5px;font-weight:500;color:var(--ink-soft);margin-top:2px}
 .typecard{display:flex;align-items:center;gap:12px;width:100%;margin:22px 0 0;padding:12px 16px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);color:inherit}
-.typecard img{width:60px;height:60px;flex:none}
+.typecard img{width:60px;height:60px;flex:none;mix-blend-mode:multiply}
 .typecard b{display:block;font-family:var(--font-hand);font-weight:400;font-size:23px;line-height:1.25}
 .typecard small{display:block;font-size:13.5px;color:var(--ink-soft);margin-top:2px}
 .tcard{text-align:center}
@@ -447,6 +454,15 @@ textarea:focus,.field:focus{outline:0;border-color:var(--pen);box-shadow:0 0 0 3
       <button data-act="mode" data-mode="kid" aria-pressed="false">아이와 함께</button>
     </div>
 
+    <div class="card typehero" id="type-hero" hidden>
+      <p class="eyebrow">재미로 보는 테스트 · 1분</p>
+      <h2>나의 무례 대처 유형은?</h2>
+      <div class="typehero-pics" aria-hidden="true"><img src="img/night.webp" width="56" height="56" alt=""><img src="img/jar.webp" width="56" height="56" alt=""><img src="img/mine.webp" width="56" height="56" alt=""><img src="img/dismiss.webp" width="56" height="56" alt=""><img src="img/letgo.webp" width="56" height="56" alt=""></div>
+      <p>무례한 말을 들었을 때, 나는 어떤 사람일까요?<br>일곱 가지만 고르면 <span class="hl"><b>내 유형 카드</b></span>가 발급돼요.</p>
+      <button class="btn primary big" data-act="type-go">테스트 시작하기</button>
+      <button class="linkish" data-act="type-later">나중에 할게요</button>
+    </div>
+
     <div class="card welcome" id="kwelcome" hidden>
       <img class="pic" src="img/kid.webp" width="150" height="150" alt="" loading="lazy">
       <h2 class="h2">아이와 함께 연습해요</h2>
@@ -505,7 +521,7 @@ textarea:focus,.field:focus{outline:0;border-color:var(--pen);box-shadow:0 0 0 3
       <div class="stat"><b id="st-learn">0</b><span>입에 붙은 말</span></div>
     </div>
 
-    <button class="typecard" data-act="type-open" data-for="adult">
+    <button class="typecard" id="type-small" data-act="type-open" hidden>
       <img id="type-pic" src="img/night.webp" width="60" height="60" alt="" loading="lazy">
       <span><b>나의 무례 대처 유형은?</b><small id="type-sub">일곱 문항 · 1분 · 유형 카드 발급</small></span>
     </button>
@@ -1516,6 +1532,10 @@ function renderHome() {
   const mt = myType();
   $('#type-sub').textContent = mt ? '내 유형: ' + TYPES[mt.id].name + ' · 카드 다시 보기' : '일곱 문항 · 1분 · 유형 카드 발급';
   $('#type-pic').src = 'img/' + (mt ? TYPES[mt.id].pic : 'night') + '.webp';
+  // 아직 안 해 본 어른에게는 테스트가 맨 앞. 해 봤거나 ‘나중에’를 누르면 아래쪽 작은 단추로.
+  const heroOn = !KID() && !mt && !S.settings.typeLater;
+  $('#type-hero').hidden = !heroOn;
+  $('#type-small').hidden = KID() || heroOn;
   // 처음 쓰는 법 안내는 모드마다 따로 한 번씩
   if (KID()) { $('#welcome').hidden = true; if (!S.settings.kwelcomed) $('#kwelcome').hidden = false; }
   else { $('#kwelcome').hidden = true; if (!S.settings.welcomed) $('#welcome').hidden = false; }
@@ -2528,6 +2548,8 @@ document.addEventListener('click', e => {
     case 'install': installApp(); break;
     case 'open-ext': openExternal(); break;
     case 'type-open': openType(); break;
+    case 'type-go': openType(); if (!myType()) { TQ = { i:0, picks:[] }; renderType(); } window.scrollTo(0, 0); break;
+    case 'type-later': S.settings.typeLater = true; save(); renderHome(); break;
     case 'type-start': TQ = { i:0, picks:[] }; renderType(); window.scrollTo(0, 0); break;
     case 'type-pick': pickType(b.dataset.t); break;
     case 'type-back': if (TQ && TQ.i) TQ.i--; else TQ = null; renderType(); break;
