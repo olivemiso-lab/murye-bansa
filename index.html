@@ -1556,6 +1556,7 @@ const myType = () => S.type && TYPES[S.type.id] ? S.type : null;
 function openType() {
   stopTimer(); stopSit(); if (hasTTS) speechSynthesis.cancel();
   TQ = null; renderType(); show('type');
+  if (!S.settings.typeSeen) { S.settings.typeSeen = true; save(); }   // 테스트 화면을 한 번 봤다는 표시
 }
 // 가장 많이 고른 유형. 같은 수면 뒤쪽 문항에서 고른 것이 이겨요.
 function tallyType(picks) {
@@ -2638,9 +2639,11 @@ document.addEventListener('input', e => {
   const w = $('#type-who'); if (w) w.textContent = typeWho();
 });
 // 주소 끝에 #type 이 붙어 오면(친구가 보낸 테스트 주소) 테스트부터 열어요.
+// 다만 저절로 여는 건 이 기기에서 처음 한 번만. 이미 해 봤거나 테스트 화면을 본 적이 있으면 첫 화면 그대로 둬요.
 function openFromHash() {
   if (location.hash !== '#type') return;
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  if (myType() || S.settings.typeSeen) return;
   openType();
 }
 window.addEventListener('hashchange', openFromHash);
